@@ -367,7 +367,7 @@ class AgentHandler {
       case "fireworksai":
         return process.env.FIREWORKS_AI_LLM_MODEL_PREF ?? null;
       case "deepseek":
-        return process.env.DEEPSEEK_MODEL_PREF ?? "deepseek-chat";
+        return process.env.DEEPSEEK_MODEL_PREF ?? "deepseek-flash";
       case "litellm":
         return process.env.LITE_LLM_MODEL_PREF ?? null;
       case "moonshotai":
@@ -385,7 +385,7 @@ class AgentHandler {
       case "ppio":
         return process.env.PPIO_MODEL_PREF ?? "qwen/qwen2.5-32b-instruct";
       case "gemini":
-        return process.env.GEMINI_LLM_MODEL_PREF ?? "gemini-2.0-flash-lite";
+        return process.env.GEMINI_LLM_MODEL_PREF ?? "gemini-3.1-flash-lite";
       case "cometapi":
         return process.env.COMETAPI_LLM_MODEL_PREF ?? "gpt-5-mini";
       case "foundry":
@@ -567,6 +567,21 @@ class AgentHandler {
     });
     if (invocation?.closed)
       throw new Error("This agent invocation is already closed");
+    if (invocation && !invocation.workspace)
+      throw new Error("This agent invocation has no valid workspace");
+
+    if (invocation?.user_id) {
+      const user = await User.get({ id: Number(invocation.user_id) });
+      if (!user || user.suspended)
+        throw new Error("User is not permitted to use this agent invocation");
+
+      const workspace = await Workspace.getWithUser(user, {
+        id: invocation.workspace_id,
+      });
+      if (!workspace)
+        throw new Error("User does not have access to this workspace");
+    }
+
     this.invocation = invocation ?? null;
   }
 

@@ -1050,7 +1050,7 @@ describe("GitLabRepoLoader issues and wikis", () => {
     expect(imported.discussions).toEqual(expectedDiscussions);
     expect(refreshed.discussions).toEqual(expectedDiscussions);
     const expectedActivity =
-      "## Activity\n\nbob at 2024-01-01T00:00:00Z:\nReproduced on main.,alice at 2024-01-02T00:00:00Z:\nFix incoming.\n\ncarol at 2024-01-03T00:00:00Z:\nVerified the fix.\n";
+      "## Activity\n\nbob at 2024-01-01T00:00:00Z:\nReproduced on main.\n\nalice at 2024-01-02T00:00:00Z:\nFix incoming.\n\ncarol at 2024-01-03T00:00:00Z:\nVerified the fix.\n";
     expect(issueToMarkdown(imported)).toContain(expectedActivity);
     expect(issueToMarkdown(refreshed)).toContain(expectedActivity);
   });
@@ -1419,8 +1419,15 @@ describe("issueToMarkdown", () => {
 
     expect(markdown).toContain("- milestone: v1.0 (3)");
     expect(markdown).toContain("- time estimate: 1h");
-    expect(markdown).toContain("- total time_spent: 30m");
+    expect(markdown).toContain("- total time spent: 30m");
     expect(markdown).not.toContain("3600");
+  });
+
+  test("every underscore in a metadata key becomes a space", () => {
+    const markdown = issueToMarkdown({ ...base, merge_request_count: 2 });
+
+    expect(markdown).toContain("- merge request count: 2");
+    expect(markdown).not.toContain("request_count");
   });
 
   test("discussions are rendered under an Activity heading", () => {
@@ -1435,5 +1442,22 @@ describe("issueToMarkdown", () => {
     expect(markdown).toContain(
       "## Activity\n\nbob at 2024-01-01T00:00:00Z:\nReproduced on main.\n\nalice at 2024-01-02T00:00:00Z:\nFix incoming."
     );
+  });
+
+  test("replies in a discussion thread are separated like other notes", () => {
+    const markdown = issueToMarkdown({
+      ...base,
+      discussions: [
+        [
+          "bob at 2024-01-01T00:00:00Z:\nReproduced on main.",
+          "alice at 2024-01-02T00:00:00Z:\nFix incoming.",
+        ],
+      ],
+    });
+
+    expect(markdown).toContain(
+      "## Activity\n\nbob at 2024-01-01T00:00:00Z:\nReproduced on main.\n\nalice at 2024-01-02T00:00:00Z:\nFix incoming."
+    );
+    expect(markdown).not.toContain("main.,alice");
   });
 });

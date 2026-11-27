@@ -282,6 +282,7 @@ const TRANSLATIONS = {
         "You are in query mode, which only uses information from your documents. Switch to chat mode for more flexible conversations, or click here to visit our documentation to learn more about chat modes.",
     },
     no_response: "Model failed to respond.",
+    agent_session_exited: "You ended the agent session.",
     token_limit_reached:
       "Response hit the max output token limit. Increase the model's max output tokens to allow longer responses.",
     temperature: {
@@ -376,6 +377,8 @@ const TRANSLATIONS = {
         title: "Generate images",
         description:
           "Allow the agent to generate images from chat, or edit images attached to the conversation, using your configured image generation provider.",
+        noProvider:
+          "No image generation provider is set up, so this skill will fail when the agent uses it. <a>Set up a provider</a> first.",
       },
       web: {
         title: "Web Search",
@@ -385,7 +388,7 @@ const TRANSLATIONS = {
       sql: {
         title: "SQL Connector",
         description:
-          "Enable your agent to be able to leverage SQL to answer you questions by connecting to various SQL database providers.",
+          "Enable your agent to be able to leverage SQL to answer your questions by connecting to various SQL database providers.",
       },
       scheduledJob: {
         title: "Create scheduled jobs",
@@ -1021,6 +1024,11 @@ const TRANSLATIONS = {
           "If your deployment uses a reasoning model (o1, o1-mini, o3-mini, etc.), set this to “Reasoning”. Otherwise, your chat requests may fail.",
         default: "Default",
         reasoning: "Reasoning",
+        agent_api: "Agent API",
+        agent_api_tooltip:
+          "The API used for agent calls. Keep Chat Completions unless your deployment requires the Responses API (eg: GPT-6 with tools). Not every model or region supports the Responses API.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
       },
     },
   },
@@ -1550,10 +1558,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "Documents",
       "data-connectors": "Data Connectors",
-      "desktop-only":
-        "Editing these settings are only available on a desktop device. Please access this page on your desktop to continue.",
-      dismiss: "Dismiss",
-      editing: "Editing",
     },
     directory: {
       "my-documents": "My Documents",
@@ -1575,6 +1579,23 @@ const TRANSLATIONS = {
       deselect_all: "Deselect All",
       remove_selected: "Remove Selected",
       save_embed: "Save and Embed",
+      "in-workspace": "In workspace",
+      "upload-files": "Upload files",
+      "add-link": "Add link",
+      "selected-count_one": "{{count}} selected",
+      "selected-count_other": "{{count}} selected",
+      "move-to-folder": "Move to folder",
+      "ready-to-embed_one": "{{count}} file ready to embed",
+      "ready-to-embed_other": "{{count}} files ready to embed",
+      "add-to-queue": "Add to queue",
+      staged: "Ready to embed",
+      pinned: "Pinned",
+      watching: "Watching",
+      pin: "Pin to workspace",
+      unpin: "Unpin from workspace",
+      watch: "Watch for changes",
+      unwatch: "Stop watching for changes",
+      "remove-from-workspace": "Remove from workspace",
     },
     upload: {
       "processor-offline": "Document Processor Unavailable",
@@ -1614,6 +1635,9 @@ const TRANSLATIONS = {
     },
   },
   chat_window: {
+    loading_chat_history: "Loading chat history...",
+    loading_chat_recalling: "Recalling our conversation...",
+    loading_chat_remembering: "Remembering what we talked about...",
     attachments_processing: "Attachments are processing. Please wait...",
     generating_response: "Generating response",
     thought_in_progress: "Model is Thinking...",
@@ -1720,6 +1744,34 @@ const TRANSLATIONS = {
       batch_submit_all: "Submit all",
       batch_next: "Next",
       answer_skipped: "[user skipped]",
+      email: {
+        send_title: "Send email",
+        reply_title: "Send reply",
+        draft_title: "Create draft",
+        draft_reply_title: "Create draft reply",
+        update_draft_title: "Update draft",
+        send_draft_title: "Send draft",
+        via_provider: "via {{provider}}",
+        to: "To:",
+        subject: "Subject:",
+        add_recipient: "Add recipient",
+        remove_recipient: "Remove {{email}}",
+        edit: "Edit",
+        done: "Done",
+        deny: "Deny",
+        sent_to: "To {{recipients}}",
+        sent: "Sent",
+        saved_to: "Draft saved · To {{recipients}}",
+        saved: "Draft saved",
+        attachment_one: "{{count}} attachment",
+        attachment_other: "{{count}} attachments",
+        not_sent_denied: "Not sent · the agent was told to stop",
+        not_sent_timeout: "Not sent · no response in time",
+        not_saved_denied: "Not saved · the agent was told to stop",
+        not_saved_timeout: "Not saved · no response in time",
+        show_preview: "Show email",
+        hide_preview: "Hide email",
+      },
     },
     memories: {
       title: "Memories",

@@ -297,6 +297,7 @@ const TRANSLATIONS = {
     token_limit_reached:
       "Răspunsul a atins limita maximă de token-uri pentru ieșire. Crește numărul maxim de token-uri pe care modelul le poate genera, pentru a permite răspunsuri mai lungi.",
     no_response: "Modelul nu a putut răspunde.",
+    agent_session_exited: "Ați încheiat sesiunea agentului.",
   },
   vector: {
     title: "Baza de date vectorială",
@@ -484,10 +485,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "Documente",
       "data-connectors": "Conectori de date",
-      "desktop-only":
-        "Editarea acestor setări este disponibilă doar pe un dispozitiv desktop. Te rugăm să accesezi această pagină de pe desktop pentru a continua.",
-      dismiss: "Ignoră",
-      editing: "Se editează",
     },
     directory: {
       "my-documents": "Documentele mele",
@@ -509,6 +506,25 @@ const TRANSLATIONS = {
       "total-documents_other": "{{count}} documente",
       "search-results_one": "{{count}} rezultat",
       "search-results_other": "Rezultatele {{count}}",
+      "in-workspace": "În spațiul de lucru",
+      "upload-files": "Încărcați fișiere",
+      "add-link": "Adaugă link",
+      "selected-count_one": "{{count}} a fost selectat",
+      "selected-count_other": "{{count}} a fost selectat",
+      "move-to-folder": "Mută în folder",
+      "ready-to-embed_one":
+        "Fișierul {{count}} este pregătit pentru a fi inclus.",
+      "ready-to-embed_other":
+        "Fișierele {{count}} sunt pregătite pentru a fi incorporate.",
+      "add-to-queue": "Adaugă în coadă",
+      staged: "Gata pentru a fi integrat",
+      pinned: "Marcat",
+      watching: "Observarea",
+      pin: "Salvați în spațiul de lucru",
+      unpin: "Elimină din spațiul de lucru",
+      watch: "Fiți atenți la eventuale modificări.",
+      unwatch: "Încetați să observați schimbările.",
+      "remove-from-workspace": "Îndepărtează de la locul de lucru",
     },
     upload: {
       "processor-offline": "Procesorul de documente este offline",
@@ -575,6 +591,9 @@ const TRANSLATIONS = {
     },
   },
   chat_window: {
+    loading_chat_history: "Se încarcă istoricul conversației...",
+    loading_chat_recalling: "Reîncarc conversația noastră...",
+    loading_chat_remembering: "Îmi amintesc despre ce am vorbit...",
     attachments_processing:
       "Fișierele atașate se procesează. Te rugăm să aștepți...",
     send_message: "Trimite mesaj",
@@ -667,6 +686,34 @@ const TRANSLATIONS = {
       batch_submit_all: "Trimiteți toate",
       batch_next: "Următorul",
       answer_skipped: "[utilizatorul a sărit peste]",
+      email: {
+        send_title: "Trimite e-mail",
+        reply_title: "Trimite răspunsul",
+        draft_title: "Creează ciornă",
+        draft_reply_title: "Creează ciornă de răspuns",
+        update_draft_title: "Actualizează ciorna",
+        send_draft_title: "Trimite ciorna",
+        via_provider: "prin {{provider}}",
+        to: "Către:",
+        subject: "Subiect:",
+        add_recipient: "Adaugă destinatar",
+        remove_recipient: "Elimină {{email}}",
+        edit: "Editează",
+        done: "Gata",
+        deny: "Refuză",
+        sent_to: "Către {{recipients}}",
+        sent: "Trimis",
+        saved_to: "Ciornă salvată · Către {{recipients}}",
+        saved: "Ciornă salvată",
+        attachment_one: "Atașamente: {{count}}",
+        attachment_other: "Atașamente: {{count}}",
+        not_sent_denied: "Netrimis · agentului i s-a cerut să se oprească",
+        not_sent_timeout: "Netrimis · niciun răspuns la timp",
+        not_saved_denied: "Nesalvat · agentului i s-a cerut să se oprească",
+        not_saved_timeout: "Nesalvat · niciun răspuns la timp",
+        show_preview: "Afișează e-mailul",
+        hide_preview: "Ascunde e-mailul",
+      },
     },
     custom_skills: "Abilități personalizate",
     agent_flows: "Fluxuri de agenți",
@@ -1342,6 +1389,8 @@ const TRANSLATIONS = {
         title: "Generați imagini",
         description:
           "Permiteți agenților să genereze imagini din conversații sau să editeze imaginile atașate la acestea, folosind furnizorul de generare de imagini configurat de dumneavoastră.",
+        noProvider:
+          "Nu este configurat niciun furnizor de generare a imaginilor, așa că această abilitate va eșua când agentul o folosește. <a>Configurați mai întâi un furnizor</a>.",
       },
     },
     mcp: {
@@ -1596,6 +1645,11 @@ const TRANSLATIONS = {
         model_type: "Tip model",
         default: "Implicit",
         reasoning: "Raționament",
+        agent_api: "API agent",
+        agent_api_tooltip:
+          "API-ul folosit pentru apelurile agentului. Păstrați Chat Completions, cu excepția cazului în care implementarea dvs. necesită Responses API (de ex. GPT-6 cu instrumente). Nu toate modelele sau regiunile acceptă Responses API.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
         model_type_tooltip:
           "Dacă implementarea dvs. utilizează un model de raționament (o1, o1-mini, o3-mini, etc.), setați această opțiune la „Raționament”. În caz contrar, cererile dvs. de chat pot eșua.",
       },

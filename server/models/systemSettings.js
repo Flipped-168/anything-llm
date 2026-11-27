@@ -173,6 +173,7 @@ const SystemSettings = {
             "keenable-search",
             "anysearch-search",
             "firecrawl-search",
+            "deepseek-search",
           ].includes(update)
         )
           throw new Error("Invalid SERP provider.");
@@ -526,6 +527,11 @@ const SystemSettings = {
       ImageGenerationLlmmanBasePath: process.env.IMAGE_GEN_LLMMAN_BASE_PATH,
       ImageGenerationLlmmanAuthToken: !!process.env.IMAGE_GEN_LLMMAN_AUTH_TOKEN,
       ImageGenerationGeminiApiKey: !!process.env.IMAGE_GEN_GEMINI_API_KEY,
+      ImageGenerationMinimaxApiKey: !!process.env.IMAGE_GEN_MINIMAX_API_KEY,
+      ImageGenerationMinimaxResolution:
+        process.env.IMAGE_GEN_MINIMAX_RESOLUTION || "1K",
+      ImageGenerationMinimaxPromptEnhancement:
+        process.env.IMAGE_GEN_MINIMAX_PROMPT_ENHANCEMENT || "false",
 
       // --------------------------------------------------------
       // VectorDB Provider Selection Settings & Configs
@@ -623,6 +629,7 @@ const SystemSettings = {
       AgentKeenableApiUrl: process.env.AGENT_KEENABLE_API_URL || null,
       AgentAnySearchApiKey: !!process.env.AGENT_ANYSEARCH_API_KEY || null,
       AgentFirecrawlApiKey: !!process.env.AGENT_FIRECRAWL_API_KEY || null,
+      AgentDeepSeekApiKey: !!process.env.AGENT_DEEPSEEK_API_KEY || null,
 
       // --------------------------------------------------------
       // Compliance Settings
@@ -904,6 +911,7 @@ const SystemSettings = {
       AzureOpenAiEmbeddingModelPref: process.env.EMBEDDING_MODEL_PREF,
       AzureOpenAiTokenLimit: process.env.AZURE_OPENAI_TOKEN_LIMIT || 4096,
       AzureOpenAiModelType: process.env.AZURE_OPENAI_MODEL_TYPE || "default",
+      AzureOpenAiAgentApi: process.env.AZURE_OPENAI_AGENT_API || "chat",
 
       // Anthropic Keys
       AnthropicApiKey: !!process.env.ANTHROPIC_API_KEY,
@@ -914,7 +922,7 @@ const SystemSettings = {
       // Gemini Keys
       GeminiLLMApiKey: !!process.env.GEMINI_API_KEY,
       GeminiLLMModelPref:
-        process.env.GEMINI_LLM_MODEL_PREF || "gemini-2.0-flash-lite",
+        process.env.GEMINI_LLM_MODEL_PREF || "gemini-3.1-flash-lite",
       GeminiSafetySetting:
         process.env.GEMINI_SAFETY_SETTING || "BLOCK_MEDIUM_AND_ABOVE",
 
