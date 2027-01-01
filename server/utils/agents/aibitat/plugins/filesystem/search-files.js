@@ -137,6 +137,7 @@ module.exports.FilesystemSearchFiles = {
               if (mode === "glob") {
                 const allResults = [];
                 const seenPaths = new Set();
+                let searchError = null;
 
                 // If pattern has no glob characters, convert to wildcard patterns
                 // e.g., "sales" matches files containing "sales" anywhere in the name
@@ -171,12 +172,15 @@ module.exports.FilesystemSearchFiles = {
                         allResults.push(filePath);
                       }
                     }
-                  } catch {
-                    // Skip directories that fail (e.g., don't exist)
+                  } catch (error) {
+                    searchError = error;
                   }
 
                   if (allResults.length >= collectLimit) break;
                 }
+
+                // "No matches" would be wrong when the search itself failed.
+                if (allResults.length === 0 && searchError) throw searchError;
 
                 const hasMore = allResults.length > maxResults;
                 const limitedResults = allResults.slice(0, maxResults);
@@ -207,6 +211,7 @@ module.exports.FilesystemSearchFiles = {
 
               const allResults = [];
               const seenKeys = new Set();
+              let searchError = null;
 
               // Collect one past maxResults only to learn whether more exist.
               const collectLimit = maxResults + 1;
@@ -230,10 +235,12 @@ module.exports.FilesystemSearchFiles = {
                   }
 
                   if (allResults.length >= collectLimit) break;
-                } catch {
-                  // Skip directories that fail
+                } catch (error) {
+                  searchError = error;
                 }
               }
+
+              if (allResults.length === 0 && searchError) throw searchError;
 
               const hasMore = allResults.length > maxResults;
               const limitedResults = allResults.slice(0, maxResults);
@@ -278,11 +285,16 @@ const RG_MAX_STDOUT_BYTES = 10 * 1024 * 1024;
  * it, stalling every other request the server is handling.
  * `onLine` returns true once it has collected enough results; ripgrep is
  * then killed rather than left to finish walking the tree.
+ *
+ * Ripgrep matches a glob that contains a slash (eg. "reports/*.csv") against
+ * paths relative to its working directory, so it runs inside the searched
+ * directory and prints paths relative to it.
+ * @param {string} searchPath - the directory to search
  * @param {string[]} args
  * @param {(line: string) => boolean|void} onLine
  * @returns {Promise<void>} rejects if ripgrep is missing or exits with a real error
  */
-function runRipgrep(args, onLine) {
+function runRipgrep(searchPath, args, onLine) {
   let rgPath;
   try {
     ({ rgPath } = require("@vscode/ripgrep"));
@@ -291,7 +303,10 @@ function runRipgrep(args, onLine) {
   }
 
   return new Promise((resolve, reject) => {
-    const child = spawn(rgPath, args, { windowsHide: true });
+    const child = spawn(rgPath, args, {
+      cwd: searchPath,
+      windowsHide: true,
+    });
     let pending = "";
     let bytes = 0;
     let stderr = "";
@@ -323,7 +338,8 @@ function runRipgrep(args, onLine) {
       if (stderr.length < 4096) stderr += chunk;
     });
     child.on("error", reject);
-    // Exit 0 = matches, 1 = no matches, >1 = a real error (eg. bad regex).
+    // Exit 0 = matches, 1 = no matches, >1 = a real error (eg. bad regex, or an
+    // unreadable folder, after the matches from the readable ones).
     // A run we killed ourselves closes with a null code and is a success.
     child.on("close", (code) => {
       if (stopped) return resolve();
@@ -336,6 +352,20 @@ function runRipgrep(args, onLine) {
       resolve();
     });
   });
+}
+
+/**
+ * Ripgrep runs inside searchPath, so a glob written as an absolute path inside
+ * it (eg. "/data/reports/*.csv") must be made relative to match.
+ * @param {string} searchPath - the directory ripgrep runs in
+ * @param {string} glob
+ * @returns {string} the glob relative to searchPath, or unchanged if it is not inside it
+ */
+function relativeGlob(searchPath, glob) {
+  if (!path.isAbsolute(glob)) return glob;
+  const relative = path.relative(searchPath, glob);
+  if (relative.startsWith("..") || path.isAbsolute(relative)) return glob;
+  return relative.split(path.sep).join("/");
 }
 
 /**
@@ -355,17 +385,19 @@ async function searchFilesWithRipgrepGlob({
   ];
 
   // Add glob patterns (ripgrep uses --glob for filtering --files output)
-  for (const pattern of patterns) args.push("--glob", pattern);
-  for (const exclude of excludePatterns) args.push("--glob", `!${exclude}`);
+  for (const pattern of patterns)
+    args.push("--glob", relativeGlob(searchPath, pattern));
+  for (const exclude of excludePatterns)
+    args.push("--glob", `!${relativeGlob(searchPath, exclude)}`);
 
-  // The "--" prevents searchPath from being parsed as an option if it starts with "-"
-  // (defense against argument injection attacks)
-  args.push("--", searchPath);
+  args.push("--", ".");
 
   const files = new Set();
-  await runRipgrep(args, (line) => {
-    files.add(line);
+  await runRipgrep(searchPath, args, (line) => {
+    files.add(path.join(searchPath, line));
     return files.size >= maxResults;
+  }).catch((error) => {
+    if (files.size === 0) throw error;
   });
   return { files: Array.from(files), method: "ripgrep" };
 }
@@ -392,8 +424,9 @@ async function searchWithRipgrep({
   ];
 
   if (!caseSensitive) args.push("--ignore-case");
-  if (filePattern) args.push("--glob", filePattern);
-  for (const exclude of excludePatterns) args.push("--glob", `!${exclude}`);
+  if (filePattern) args.push("--glob", relativeGlob(searchPath, filePattern));
+  for (const exclude of excludePatterns)
+    args.push("--glob", `!${relativeGlob(searchPath, exclude)}`);
 
   // Security: prevent argument injection attacks where a malicious pattern like
   // "--pre=/bin/sh" could cause ripgrep to execute arbitrary commands.
@@ -402,19 +435,21 @@ async function searchWithRipgrep({
   if (typeof pattern === "string" && pattern.startsWith("-")) {
     throw new Error("search pattern must not start with '-'");
   }
-  args.push("--", pattern, searchPath);
+  args.push("--", pattern, ".");
 
   // --json emits one JSON event per line; only "match" events are results.
   const results = [];
-  await runRipgrep(args, (line) => {
+  await runRipgrep(searchPath, args, (line) => {
     const event = safeJsonParse(line, null);
     if (event?.type !== "match" || !event.data) return false;
     results.push({
-      file: event.data.path?.text || event.data.path,
+      file: path.join(searchPath, event.data.path?.text ?? ""),
       line: event.data.line_number,
       content: (event.data.lines?.text || "").trim(),
     });
     return results.length >= maxResults;
+  }).catch((error) => {
+    if (results.length === 0) throw error;
   });
   return results;
 }
